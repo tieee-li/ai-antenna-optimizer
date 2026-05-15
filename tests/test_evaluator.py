@@ -18,7 +18,8 @@ import pytest
 import numpy as np
 
 from config_mod.settings import load_config, OptimizerConfig
-from core.evaluator import MultiObjectiveEvaluator, SimulationResult, PhysicalParams
+from core.evaluator import MultiObjectiveEvaluator, SimulationResult
+from core.encoder import PhysicalParams
 
 
 @pytest.fixture(scope="module")

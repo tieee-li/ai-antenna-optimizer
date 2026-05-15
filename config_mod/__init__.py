@@ -100,7 +100,7 @@ class ConvergenceConfig:
 
 
 @dataclass
-class OptimizerConfig:
+class AlgoConfig:
     """优化算法配置."""
     algorithm: str = "pso"
     population_size: int = 30
@@ -159,7 +159,7 @@ class OptimizerConfig:
     frequency: FrequencyConfig = field(default_factory=FrequencyConfig)
     substrate: SubstrateConfig = field(default_factory=SubstrateConfig)
     antenna_params: AntennaParamBounds = field(default_factory=AntennaParamBounds)
-    optimizer: OptimizerConfig = field(default_factory=lambda: OptimizerConfig())  # type: ignore[call-arg]
+    optimizer: AlgoConfig = field(default_factory=AlgoConfig)
     fitness_weights: FitnessWeights = field(default_factory=FitnessWeights)
     hfss: HFSSConfig = field(default_factory=HFSSConfig)
     logging: LoggingConfig = field(default_factory=LoggingConfig)
@@ -192,14 +192,14 @@ def _load_antenna_params(data: dict) -> AntennaParamBounds:
     )
 
 
-def _load_optimizer(data: dict) -> "OptimizerConfig":
+def _load_optimizer(data: dict) -> "AlgoConfig":
     opt_data = data.get("optimizer", {})
     pso_data = opt_data.get("pso", {})
     ga_data = opt_data.get("ga", {})
     bayes_data = opt_data.get("bayesian", {})
     conv_data = opt_data.get("convergence", {})
 
-    inner_optimizer = OptimizerConfig(
+    inner_optimizer = AlgoConfig(
         algorithm=str(opt_data.get("algorithm", "pso")),
         population_size=int(opt_data.get("population_size", 30)),
         max_generations=int(opt_data.get("max_generations", 50)),
@@ -257,7 +257,7 @@ def load_config(path: str = "config.yaml") -> OptimizerConfig:
         frequency=_load_frequency(data),
         substrate=_load_substrate(data),
         antenna_params=_load_antenna_params(data),
-        optimizer=_load_optimizer(data),
+        optimizer=_load_optimizer(data),  # type: ignore[arg-type]
         fitness_weights=FitnessWeights(**data.get("fitness_weights", {})),
         hfss=HFSSConfig(**data.get("hfss", {})),
         logging=LoggingConfig(**data.get("logging", {})),

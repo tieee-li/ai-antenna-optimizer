@@ -36,7 +36,7 @@ class EncodedParams:
     def __post_init__(self):
         self.dimension = len(self.vector)
 
-    def clip(self) -> "EncodedParams:
+    def clip(self) -> "EncodedParams":
         """裁剪到有效范围 [0, 1]."""
         return EncodedParams(np.clip(self.vector, 0.0, 1.0))
 

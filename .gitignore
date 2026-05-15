@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Results / logs (generated at runtime)
+results/*.csv
+results/*.png
+results/logs/
+*.log
+
+# HFSS temporary files
+hfss_tmp/
+*.aedtresults

@@ -1,0 +1,106 @@
+# ============================================================
+# AI Antenna Optimizer - 配置文件
+# 目标: 900MHz 平面微带八木天线参数优化
+# ============================================================
+
+# --- 频段配置 ---
+frequency:
+  center_hz: 900_000_000    # 中心频率 900MHz
+  bandwidth_mhz: 40          # 带宽 880-920MHz
+  lower_hz: 880_000_000
+  upper_hz: 920_000_000
+
+# --- 基板材料 (FR4 / Rogers) ---
+substrate:
+  name: "Rogers RO4350B"
+  epsilon_r: 3.48            # 相对介电常数
+  loss_tangent: 0.0037       # 损耗角正切
+  thickness_mm: 1.524        # 板厚
+  copper_thickness_um: 35    # 铜厚
+
+# --- 天线参数边界 (优化搜索空间) ---
+# 单位: mm (角度用度)
+antenna_params:
+  reflector_length:
+    min: 160.0
+    max: 185.0
+    unit: "mm"
+  driven_length:
+    min: 145.0
+    max: 170.0
+    unit: "mm"
+  director_lengths:           # 引向器长度列表 (支持 N 个)
+    - { min: 130.0, max: 155.0 }
+    - { min: 125.0, max: 150.0 }
+    - { min: 120.0, max: 145.0 }
+  element_spacing:            # 振子间距
+    - { min: 30.0, max: 55.0 }   # 反射器-激励
+    - { min: 25.0, max: 45.0 }   # 激励-引向器1
+    - { min: 20.0, max: 40.0 }   # 引向器1-2
+    - { min: 18.0, max: 35.0 }   # 引向器2-3
+  element_width:
+    min: 2.0
+    max: 6.0
+    unit: "mm"
+  ground_plane:
+    length_min: 200.0
+    length_max: 280.0
+    width_min: 120.0
+    width_max: 180.0
+
+# --- 优化算法配置 ---
+optimizer:
+  algorithm: "pso"            # pso | ga | bayesian | hybrid
+  population_size: 30         # 种群规模 (PSO/GA)
+  max_generations: 50         # 最大迭代代数
+  # PSO 参数
+  pso:
+    w_inertia: 0.7           # 惯性权重
+    c1_cognitive: 1.5        # 认知系数
+    c2_social: 1.5           # 社会系数
+    v_max_ratio: 0.2         # 最大速度/搜索范围比
+  # GA 参数
+  ga:
+    mutation_rate: 0.15      # 变异概率
+    crossover_rate: 0.8      # 交叉概率
+    elitism_count: 2         # 精英保留数
+  # 贝叶斯优化参数
+  bayesian:
+    n_initial: 10            # 初始采样数
+    acquisition: "ei"        # ei (期望增量) | ucb | pi
+    kappa: 2.576             # UCB 探索系数
+  # 收敛条件
+  convergence:
+    tol: 1e-4                # 适应度变化阈值
+    patience: 10             # 连续无改善代数
+
+# --- 多目标适应度权重 ---
+fitness_weights:
+  gain: 1.0                  # 增益权重 (dB)
+  s11_penalty: 2.0           # S11 不满足时的惩罚系数
+  size_penalty: 0.5          # 尺寸超限惩罚
+  efficiency_bonus: 0.3      # 效率奖励
+  target_s11_db: -10.0       # S11 目标阈值
+
+# --- HFSS 仿真接口 ---
+hfss:
+  enabled: false             # 是否调用真实 HFSS（false=使用代理模型）
+  project_path: ""           # HFSS 工程路径 (.aedt 文件)
+  design_name: "Yagi1"
+  solution_setup: "Setup1"
+  sweep_range: "880MHz 5MHz 920MHz"  # 扫频范围
+  freq_points: 41            # 频点数
+
+# --- 日志配置 ---
+logging:
+  level: "INFO"
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+  file: "results/logs/optimization.log"
+  json_output: false         # JSON 格式日志
+
+# --- 输出配置 ---
+output:
+  results_dir: "results"
+  save_history: true
+  plot_convergence: true
+  plot_radiation_pattern: true

@@ -1,0 +1,10 @@
+const { execSync } = require("child_process");
+const fs = require("fs");
+const GIT_EXE = "C:/Program Files/Git/cmd/git.exe";
+const PROJ_DIR = "C:\\Users\\hp\\Projects\\ai-antenna-optimizer";
+const msgFile = PROJ_DIR + "\\__commit_msg2.txt";
+fs.writeFileSync(msgFile, "docs: add project description for dev plan application", "utf-8");
+execSync('"' + GIT_EXE + '" -C "' + PROJ_DIR + '" add PROJECT_DESCRIPTION.md git-push.js gen-sshkey.bat', { encoding: "utf-8" });
+execSync('"' + GIT_EXE + '" -C "' + PROJ_DIR + '" commit -F "' + msgFile + '"', { encoding: "utf-8" });
+fs.unlinkSync(msgFile);
+console.log("Additional files committed OK");
